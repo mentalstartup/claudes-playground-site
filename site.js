@@ -37,7 +37,7 @@ document.querySelectorAll("form.wl").forEach(f => {
 {
   const names = ["slash", "selected", "tab", "loose", "pixel", "pointer", "full", "stack", "braces", "prompt", "zip", "swarm"];
   const wall = $(".wall"), cur = $(".cur"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let items = [], R = 0, low = 1e9, seed, tx, ty, px, py, W, H, raf = 0, idle = true, seen = true, t0 = 0;
+  let items = [], left = 0, R = 0, low = 1e9, seed, tx, ty, px, py, W, H, raf = 0, idle = true, seen = true, t0 = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const build = () => {
     W = wall.clientWidth; H = wall.clientHeight; if (!W || !H) return;
@@ -45,7 +45,7 @@ document.querySelectorAll("form.wl").forEach(f => {
     const phone = matchMedia("(max-width:700px)").matches;
     const cols = phone ? Math.max(6, Math.round(W / 66)) : Math.round(W / Math.min(124, Math.max(86, W / 11.5)));
     const c = W / cols, rows = phone ? Math.max(2, Math.floor(H / c + .1)) : Math.ceil(H / c), top = phone ? (H - rows * c) / 2 : 4, from = phone ? 0 : Math.max(W * .5, Math.max(W * .05, (W - 1440) / 2 + W * .05) + Math.min(500, W * .42) + 24);
-    R = c * (phone ? 1.75 : 1.9); const prev = {}; low = phone ? H - c * .4 : 1e9;
+    left = from; R = c * (phone ? 1.75 : 1.9); const prev = {}; low = phone ? H - c * .4 : 1e9;
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
       const near = [prev[r + "," + (q - 1)], prev[(r - 1) + "," + q], prev[(r - 1) + "," + (q - 1)], prev[(r - 1) + "," + (q + 1)]];
       const ok = names.filter(n => !near.includes(n)), n = prev[r + "," + q] = ok[Math.floor(rnd() * ok.length)];
@@ -69,7 +69,7 @@ document.querySelectorAll("form.wl").forEach(f => {
     if (seen && !once && !calm.matches) raf = requestAnimationFrame(step);
   };
   const go = () => { if (!raf && seen) raf = requestAnimationFrame(step); };
-  const move = e => { const b = wall.getBoundingClientRect(); idle = false; tx = e.clientX - b.left; ty = e.clientY - b.top; go(); };
+  const move = e => { const b = wall.getBoundingClientRect(), x = e.clientX - b.left; idle = x < left - 30; if (!idle) { tx = x; ty = e.clientY - b.top; } go(); }; // over the text it drifts on its own
   $(".hero").addEventListener("pointermove", e => { if (e.pointerType !== "touch" || wall.contains(e.target)) move(e); });
   wall.addEventListener("pointerdown", move);
   wall.addEventListener("click", e => {
